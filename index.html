@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أراضي البطاطس</title>
+<meta name="description" content="لعبة مسابقة كشفية جماعية بالعربي اسمها أراضي البطاطس، كل طليعة مملكة بطاطس بتشتري حقول وفئران وأسوار وتهاجم الطلايع التانية. فيها شوب ومعركة وتحالفات ولوحة ترتيب ولوحة تحكم للقادة. تصميم دافي بألوان البطاطس والتربة ومناسب للموبايل، شبه ألعاب الممالك والاستراتيجية البسيطة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: مرح ودافي زي لعبة لوحية للكشافة
+   IDEA: خريطة مزرعة بطاطس — كل مملكة قطعة أرض محروثة
+   PICTURE: حقول بتتعدّ كمربعات أرض مزروعة، وبطاطساية مرسومة في الشعار
+   COLOUR/TYPE: تربة بني، بطاطس دهبي، ورق أخضر للحقول، أحمر للمعركة — Lalezar للعناوين وCairo للنص
+   LAYOUT: هيدر برصيد الطليعة، محتوى في عمود واحد، تابات كبيرة تحت */
+:root{color-scheme:light dark;--bg:light-dark(#f8ead0,#24170d);--card:light-dark(#fffaf0,#352315);--ink:light-dark(#3b2412,#f6e6cc);--mute:light-dark(#7d6045,#c9ab88);--soil:light-dark(#7a4a24,#5a361a);--pot:#e3a94b;--leaf:light-dark(#4f8a2b,#6fae47);--red:#c8371e;--line:light-dark(#e6cfa8,#4d331f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:Lalezar,Cairo,sans-serif;font-weight:400;line-height:1.1;margin:0 0 10px;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--soil);color:#fff4df;display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px)}
+.top .nm{font-family:Lalezar,sans-serif;font-size:24px;flex:1;line-height:1.1}
+.top .nm small{display:block;font:600 13px Cairo,sans-serif;opacity:.8}
+.chip{background:var(--pot);color:#3b2412;border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.out{background:transparent;border:2px solid #fff4df55;color:#fff4df;border-radius:12px;min-height:44px;padding:0 12px}
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.muted{color:var(--mute);font-size:14px}
+.btn{min-height:52px;border:0;border-radius:16px;padding:0 20px;background:var(--pot);color:#3b2412;font-weight:800;font-size:17px;box-shadow:0 4px 0 #b07a26}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b07a26}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #8a2412}
+.btn.green{background:var(--leaf);color:#fff;box-shadow:0 4px 0 #2f5a17}
+.btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--ink)}
+.btn.sm{min-height:44px;font-size:15px;padding:0 14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.badge{width:46px;height:46px;flex:none;border-radius:14px 14px 22px 22px;display:grid;place-items:center;color:#fff;font:26px Lalezar,sans-serif;box-shadow:inset 0 -5px 0 #0003}
+input[type=number],input[type=password],input[type=text],select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px;font-size:18px}
+</style>
+
+<header class="top" id="top" hidden>
+  <div class="nm" id="topName"></div>
+  <span class="chip" id="topBal"></span>
+  <button class="out" data-act="logout">خروج</button>
+</header>
+
+<style>
+.login{max-width:520px;margin:0 auto;padding:28px 16px;text-align:center}
+.login h1{font-size:52px;color:var(--soil);margin-top:8px}
+:root[data-theme=dark] .login h1{color:var(--pot)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .login h1{color:var(--pot)}}
+.logo{width:150px;height:120px;display:block;margin:0 auto}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.tbtn{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 4px;display:grid;justify-items:center;gap:6px;font-weight:800;min-height:96px}
+.tbtn.on{border-color:var(--pot);background:light-dark(#fff1d2,#4a3018)}
+.tbtn[disabled]{opacity:.4}
+.linkish{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;font-size:15px}
+.err{color:var(--red);font-weight:700;min-height:1.6em}
+</style>
+<section class="login" id="login" hidden>
+  <svg class="logo" viewBox="0 0 150 120" aria-hidden="true">
+    <ellipse cx="75" cy="108" rx="56" ry="8" fill="#0002"/>
+    <path d="M22 66c-4-30 22-52 55-50 34 2 55 22 50 50-4 26-30 38-56 36-27-2-46-12-49-36z" fill="#e3a94b"/>
+    <path d="M30 80c10 16 34 22 54 20 18-2 34-10 40-26-6 22-28 32-52 30-20-1-36-8-42-24z" fill="#b97a2b"/>
+    <path d="M40 40c10-12 26-16 40-14" stroke="#fff4" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <g fill="#9a6224"><circle cx="58" cy="58" r="3.5"/><circle cx="92" cy="50" r="3"/><circle cx="100" cy="76" r="3.5"/><circle cx="66" cy="84" r="2.5"/></g>
+    <circle cx="62" cy="66" r="5" fill="#3b2412"/><circle cx="90" cy="64" r="5" fill="#3b2412"/>
+    <path d="M66 80q10 8 20 0" stroke="#3b2412" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M70 18c-4-12 4-16 10-14-2 6-4 10-10 14zM78 17c8-10 16-8 18-3-6 3-12 4-18 3z" fill="#4f8a2b"/>
+  </svg>
+  <h1>أراضي البطاطس</h1>
+  <p class="muted">اختار طليعتك وادخل بكلمة السر</p>
+  <div class="tgrid" id="tgrid"></div>
+  <input type="password" id="pw" inputmode="text" placeholder="كلمة سر الطليعة" autocomplete="off">
+  <p class="err" id="lerr"></p>
+  <button class="btn wide" data-act="login">ادخل المملكة</button>
+  <p><button class="linkish" data-act="adminMode" id="admLink">دخول القادة</button></p>
+  <p class="muted" id="lstate">بنحمّل اللعبة…</p>
+  <div class="card" id="setup" hidden style="text-align:start"><h3>تجهيز اللعبة لأول مرة</h3><p class="muted">اختار كلمة سر للقادة. كلمات سر الطلايع هتتعمل لوحدها وتلاقيها في لوحة القادة.</p><input type="text" id="setpw" placeholder="كلمة سر القادة" autocomplete="off"><p></p><button class="btn wide green" data-act="setup">جهّز اللعبة</button></div>
+</section>
+
+<style>
+.hero{background:var(--soil);color:#fff4df;border:0}
+.hero .bal{font:clamp(44px,12vw,64px)/1 Lalezar,sans-serif;color:var(--pot)}
+.farm{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin:14px 0 6px}
+.f{aspect-ratio:1;border-radius:8px;background:repeating-linear-gradient(0deg,#6b3f1c 0 6px,#8a5a2b 6px 12px);position:relative;box-shadow:inset 0 -4px 0 #0003}
+.f::after{content:"";position:absolute;inset:22% 22%;border-radius:50% 50% 40% 40%;background:#6fae47;box-shadow:0 0 0 2px #4f8a2b}
+.f.r{background:repeating-linear-gradient(0deg,#a8741f 0 6px,#c9962f 6px 12px)}
+.f.r::after{background:#f2cb5f;box-shadow:0 0 0 2px #fff3}
+.stat{background:var(--bg);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font:32px/1.1 Lalezar,sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.msg{padding:12px 14px;border-radius:14px;background:var(--bg);margin-bottom:8px;border-inline-start:6px solid var(--leaf)}
+.msg.bad{border-color:var(--red)}
+.msg small{display:block;color:var(--mute);font-size:13px}
+</style>
+<main id="view" hidden></main>
+
+<style>
+.tabs{position:fixed;bottom:0;inset-inline:0;z-index:6;background:var(--card);border-top:3px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;min-height:58px;border:0;background:none;border-radius:14px;font-weight:800;font-size:14px;display:grid;place-items:center;gap:2px;padding:4px 2px}
+.tabs button svg{width:24px;height:24px}
+.tabs button.on{background:var(--pot);color:#3b2412}
+.shop .item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.ico{width:64px;height:64px}
+.price{font:26px Lalezar,sans-serif;color:var(--soil);white-space:nowrap}
+:root[data-theme=dark] .price{color:var(--pot)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .price{color:var(--pot)}}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:24px;font-weight:800}
+.step output{min-width:44px;text-align:center;font:28px Lalezar,sans-serif}
+.tlist{display:grid;gap:8px}
+.trow{display:flex;align-items:center;gap:12px;background:var(--bg);border:3px solid transparent;border-radius:16px;padding:10px 12px;width:100%;text-align:start;min-height:64px}
+.trow.on{border-color:var(--red)}
+.trow .nmx{flex:1;font-weight:800;font-size:18px}
+.trow .nmx small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.trow[disabled]{opacity:.5}
+.rank .pos{font:28px Lalezar,sans-serif;width:34px;text-align:center}
+.bar{height:10px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);border-radius:9px}
+.trow.me{border-color:var(--pot)}
+.lands{font:30px Lalezar,sans-serif;white-space:nowrap}
+.adm label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.adm input{min-height:46px;font-size:16px}
+.adm details{border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:10px;background:var(--bg)}
+.adm summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:10px}
+.ev{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ev .btn{min-height:84px;display:grid;place-items:center;text-align:center;line-height:1.3}
+.log{font-size:14px;max-height:340px;overflow:auto}
+.log div{padding:8px 0;border-bottom:1px solid var(--line)}
+</style>
+<nav class="tabs" id="tabs" hidden></nav>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:#1a0f07cc;display:grid;place-items:center;padding:18px}
+.ov[hidden]{display:none}
+.box{background:var(--card);border-radius:24px;padding:24px;max-width:440px;width:100%;text-align:center;border:4px solid var(--pot);animation:pop .35s ease-out}
+.box h2{font-size:34px}
+.box.big{border-color:var(--red);background:linear-gradient(var(--card),var(--card)) padding-box}
+.box.big h2{font-size:44px;color:var(--red)}
+.box .acts{display:grid;gap:10px;margin-top:18px}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.toast{position:fixed;bottom:96px;inset-inline:16px;z-index:30;background:var(--soil);color:#fff4df;border-radius:16px;padding:14px 18px;font-weight:700;text-align:center;max-width:520px;margin:0 auto}
+.toast[hidden]{display:none}
+</style>
+<div class="ov" id="ov" hidden><div class="box" id="box"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<!-- ===== إعدادات Firebase: الصق هنا القيم من موقع Firebase ===== -->
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB8qDvghShMJ2GSJBm3i0dwk-vQutz_no8",
+  authDomain: "potato-lands-f13f9.firebaseapp.com",
+  projectId: "potato-lands-f13f9",
+  storageBucket: "potato-lands-f13f9.firebasestorage.app",
+  messagingSenderId: "190227944072",
+  appId: "1:190227944072:web:e7e8675838b8b80a44053d"
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const TEAMS=[["asad","أسد","#d98e1f"],["thor","ثور","#8a5a2b"],["nemr","نمر","#e06c1a"],["nems","نمس","#9a7b4f"],["saqr","صقر","#3f6fb0"],["cobra","كوبرا","#4f8a2b"],["thaalab","ثعلب","#c2491d"],["fahd","فهد","#b8892a"]];
+const TN={},TC={};TEAMS.forEach(t=>{TN[t[0]]=t[1];TC[t[0]]=t[2]});
+const DEF={prices:{normal:40,normalStep:10,rich:100,richStep:20,atk:5,def:5,wall:25},income:{normal:10,rich:30},wallValue:10,stealPct:20,attacksPerWeek:2,cooldownDays:3,allianceDays:14,startBalance:50,protectLast:true,week:1,skipIncome:false};
+const DAY=864e5;
+const S={cfg:null,cfgOk:false,teams:{},alli:{},ann:null,battles:[]};
+let db=null,me=null,tab='home',editing=false,busy=false,pick=null,adminMode=false;
+let qty={atk:1,def:1},bT=null,bN=1,aT=null,aType='ally';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Number(n||0).toLocaleString('ar-EG');
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const cfg=()=>{const c=S.cfg||{};return{...DEF,...c,prices:{...DEF.prices,...(c.prices||{})},income:{...DEF.income,...(c.income||{})},passwords:c.passwords||{teams:{}}}};
+const lands=t=>(t.normal||0)+(t.rich||0);
+const badge=(id,sz)=>`<span class="badge" style="background:${TC[id]};${sz?`width:${sz}px;height:${sz}px;font-size:${sz*.56}px`:''}">${esc(TN[id][0])}</span>`;
+const pid=(a,b)=>[a,b].sort().join('__');
+const myT=()=>me&&me.role==='team'?S.teams[me.id]:null;
+const usedAtk=t=>(t.atkWeek===cfg().week?t.atkCount||0:0);
+function allyOf(x,y){const a=S.alli[pid(x,y)];return a&&a.status==='active'&&a.exp>Date.now()?a:null}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)}
+function modal(title,html,btns,big){const b=$('#box');b.className='box'+(big?' big':'');b.innerHTML=`<h2>${esc(title)}</h2><div>${html}</div><div class="acts">${btns.map((x,i)=>`<button class="btn ${x.cls||''}" data-mb="${i}">${esc(x.label)}</button>`).join('')}</div>`;$('#ov').hidden=false;b.querySelectorAll('[data-mb]').forEach(el=>el.onclick=()=>{$('#ov').hidden=true;const f=btns[+el.dataset.mb].fn;f&&f()})}
+const ask=(t,h,label,fn,cls)=>modal(t,h,[{label,cls:cls||'red',fn},{label:'إلغاء',cls:'ghost'}]);
+async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){toast('حصلت مشكلة، جرّب تاني ('+esc(e&&(e.code||e.message))+')')}busy=false;editing=false;render(true)}
+const T=id=>db.doc('teams/'+id);
+
+/* ---------- تحميل البيانات ---------- */
+(async()=>{
+  const timer=setTimeout(()=>{if(!S.cfgOk)$('#lstate').textContent='البيانات مش واصلة لسه… اتأكد من النت واستنى شوية.'},10000);
+  try{if(!window.firebase)throw 0;if(String(FIREBASE_CONFIG.apiKey).includes('PASTE'))throw 1;firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}
+  catch(e){clearTimeout(timer);$('#lstate').textContent=e===1?'لسه إعدادات Firebase مش متحطة في الملف.':'مش قادرين نوصل لـ Firebase، اتأكد من النت.';return}
+  db.doc('game/config').onSnapshot(s=>{S.cfg=s.exists?s.data():null;if(!s.metadata.fromCache){S.cfgOk=true;clearTimeout(timer)}verify();render()},e=>{clearTimeout(timer);$('#lstate').textContent='مش قادرين نوصل للبيانات.'});
+  db.collection('teams').onSnapshot(q=>{S.teams={};q.docs.forEach(d=>S.teams[d.id]=d.data());render()});
+  db.collection('alliances').onSnapshot(q=>{S.alli={};q.docs.forEach(d=>S.alli[d.id]=d.data());render()});
+  db.doc('game/announce').onSnapshot(s=>{S.ann=s.exists?s.data():null;showAnn()});
+  db.collection('battles').orderBy('at','desc').limit(100).onSnapshot(q=>{S.battles=q.docs.map(d=>({id:d.id,...d.data()}));showBattles();render()});
+})();
+
+function verify(){
+  const sess=ls.get('pl_sess',null);if(!S.cfg)return;
+  const c=cfg();
+  if(sess&&!me){if(sess.role==='admin'&&sess.pw===c.passwords.admin)me={role:'admin'};else if(sess.role==='team'&&c.passwords.teams[sess.id]===sess.pw)me={role:'team',id:sess.id};if(me){tab=me.role==='admin'?'admin':'home';showAnn();showBattles()}}
+  if(me){const ok=me.role==='admin'?sess&&sess.pw===c.passwords.admin:sess&&c.passwords.teams[me.id]===sess.pw;if(!ok){me=null;ls.set('pl_sess',null);toast('كلمة السر اتغيرت، ادخل تاني')}}
+}
+
+/* ---------- الإعلانات ونتايج المعارك ---------- */
+const EV={locust:'الجراد',flood:'الفيضان',coup:'انقلاب الفئران',hunger:'الجوع الكبير',week:'أسبوع جديد'};
+function showAnn(){
+  if(!me||!S.ann)return;const seen=ls.get('pl_ann',0);if(S.ann.id===seen)return;
+  modal(S.ann.title||'إعلان',`<p style="font-size:19px">${esc(S.ann.text)}</p>`,[{label:'تمام!',fn:()=>ls.set('pl_ann',S.ann.id)}],S.ann.type!=='week');
+}
+function bText(b,side){
+  const A=TN[b.from],D=TN[b.to],fld=b.field==='rich'?'حقل غني':'حقل عادي';
+  if(side==='att')return b.win?{ok:true,t:`انتصار على ${D}!`,d:(b.field?`كسبتوا ${fld} و`:'')+`سرقتوا ${num(b.steal)} باتاطاية. فئران الهجوم ماتت بطلة.`}:{ok:false,t:`الهجوم على ${D} فشل`,d:'دفاعهم كان أقوى، وفئران الهجوم اللي اتبعتت ماتت.'};
+  return b.win?{ok:false,t:`طليعة ${A} اخترقت دفاعكم!`,d:(b.field?`خسرتوا ${fld} و`:'خسرتوا ')+`${num(b.steal)} باتاطاية، وفئران الدفاع ماتت.`}:{ok:true,t:`صدّيتوا هجوم ${A}!`,d:'دفاعكم صمد ومحدش خد حاجة.'};
+}
+function showBattles(){
+  if(!me||me.role!=='team'||!$('#ov').hidden)return;
+  const key='pl_seen_'+me.id,seen=ls.get(key,null);
+  const mine=S.battles.filter(b=>b.to===me.id);
+  if(seen===null){ls.set(key,mine.map(b=>b.id));return}
+  const nw=mine.find(b=>!seen.includes(b.id)&&b.at>Date.now()-14*DAY);if(!nw)return;
+  const m=bText(nw,'def');
+  modal(m.t,`<p style="font-size:18px">${esc(m.d)}</p>`,[{label:'ماشي',fn:()=>{ls.set(key,[...seen,nw.id].slice(-200));setTimeout(showBattles,200)}}],!m.ok);
+}
+
+/* ---------- العرض ---------- */
+const ICON={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',shop:'<path d="M4 8h16l-1.5 12h-13zM8 8a4 4 0 0 1 8 0"/>',battle:'<path d="M5 19 19 5M14 5h5v5M5 5l5 5M3 21l3-3"/>',alli:'<path d="M7 12l3 3 7-7M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0"/>',rank:'<path d="M6 20V10M12 20V4M18 20v-7"/>',admin:'<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>'};
+function nav(){
+  const list=me.role==='admin'?[['admin','التحكم'],['rank','الترتيب']]:[['home','مملكتي'],['shop','الشوب'],['battle','المعركة'],['alli','التحالفات'],['rank','الترتيب']];
+  $('#tabs').innerHTML=list.map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="tab" data-k="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</button>`).join('');
+}
+function render(force){
+  if(!me){$('#top').hidden=$('#view').hidden=$('#tabs').hidden=true;$('#login').hidden=false;loginView();return}
+  $('#login').hidden=true;$('#top').hidden=$('#view').hidden=$('#tabs').hidden=false;
+  const t=myT();
+  if(me.role==='admin'){$('#topName').innerHTML='لوحة القادة<small>الأسبوع '+num(cfg().week)+'</small>';$('#topBal').textContent='أدمن'}
+  else{$('#topName').innerHTML=`طليعة ${esc(TN[me.id])}<small>الأسبوع ${num(cfg().week)}</small>`;$('#topBal').textContent=t?num(t.balance)+' باتاطاية':'…'}
+  nav();
+  if(editing&&!force)return;
+  const v={home,shop,battle,alli,rank,admin}[tab];
+  $('#view').innerHTML=v?v():'';
+}
+function loginView(){
+  $('#lstate').textContent=S.cfgOk?(S.cfg?'':'اللعبة لسه متجهزتش، كلّم القائد.'):$('#lstate').textContent;
+  $('#setup').hidden=!(S.cfgOk&&!S.cfg);
+  $('#tgrid').hidden=adminMode;$('#pw').placeholder=adminMode?'كلمة سر القادة':'كلمة سر الطليعة';
+  $('#admLink').textContent=adminMode?'رجوع لدخول الطلايع':'دخول القادة';
+  if(!adminMode)$('#tgrid').innerHTML=TEAMS.map(([id,n])=>`<button class="tbtn ${pick===id?'on':''}" data-act="pick" data-k="${id}">${badge(id)}${esc(n)}</button>`).join('');
+}
+
+function home(){
+  const t=myT(),c=cfg();if(!t)return'<div class="card">بيانات الطليعة مش موجودة لسه.</div>';
+  const inc=(t.normal||0)*c.income.normal+(t.rich||0)*c.income.rich;
+  const tiles='<i class="f"></i>'.repeat(Math.min(t.normal||0,80))+'<i class="f r"></i>'.repeat(Math.min(t.rich||0,80));
+  const left=Math.max(0,c.attacksPerWeek-usedAtk(t));
+  const mine=S.battles.filter(b=>b.from===me.id||b.to===me.id).slice(0,6);
+  const allies=TEAMS.filter(([id])=>id!==me.id&&allyOf(me.id,id));
+  return `<div class="card hero"><div class="muted" style="color:#f1d9b4">رصيد المملكة</div><div class="bal">${num(t.balance)} <span style="font-size:.45em">باتاطاية</span></div>
+  <div class="farm" aria-label="حقولكم">${tiles||'<span>مفيش حقول!</span>'}</div>
+  <div style="font-size:14px">${num(t.normal)} حقل عادي · ${num(t.rich)} حقل غني · الدخل الأسبوعي ${num(inc)} باتاطاية</div></div>
+  <div class="grid4" style="margin-bottom:14px">
+   <div class="stat"><b>${num(lands(t))}</b><span>أراضي</span></div>
+   <div class="stat"><b>${num(t.atk)}</b><span>فئران هجوم</span></div>
+   <div class="stat"><b>${num(t.def)}</b><span>فئران دفاع</span></div>
+   <div class="stat"><b>${num(t.walls)}</b><span>أسوار</span></div></div>
+  <div class="card"><h3>هجمات الأسبوع ده</h3><p>فاضل لكم <b>${num(left)}</b> من ${num(c.attacksPerWeek)} هجمات.${allies.length?` حلفاءكم: <b>${allies.map(a=>esc(a[1])).join('، ')}</b>.`:''}</p></div>
+  <div class="card"><h3>آخر المعارك</h3>${mine.length?mine.map(b=>{const m=bText(b,b.from===me.id?'att':'def');return`<div class="msg ${m.ok?'':'bad'}"><b>${esc(m.t)}</b><small>${esc(m.d)}</small></div>`}).join(''):'<p class="muted">لسه مفيش معارك. روح الشوب وجهّز جيشك!</p>'}</div>`;
+}
+
+function shop(){
+  const t=myT(),c=cfg(),p=c.prices;if(!t)return'';
+  const pn=p.normal+p.normalStep*(t.normalBought||0),pr=p.rich+p.richStep*(t.richBought||0);
+  const canWall=(t.walls||0)<lands(t);
+  const field=(cls,body)=>`<svg class="ico" viewBox="0 0 64 64"><rect x="4" y="14" width="56" height="42" rx="10" fill="${cls?'#c9962f':'#8a5a2b'}"/><path d="M8 26h48M8 36h48M8 46h48" stroke="${cls?'#a8741f':'#6b3f1c'}" stroke-width="5"/>${body}</svg>`;
+  const mouse=col=>`<svg class="ico" viewBox="0 0 64 64"><ellipse cx="34" cy="40" rx="20" ry="14" fill="${col}"/><circle cx="18" cy="28" r="8" fill="${col}"/><circle cx="16" cy="27" r="4" fill="#f4b6b0"/><circle cx="22" cy="40" r="2.5" fill="#222"/><path d="M54 42c8 0 8 10 2 12" stroke="${col}" stroke-width="3" fill="none"/></svg>`;
+  const item=(ico,title,desc,price,btn)=>`<div class="card item"><div class="item" style="grid-template-columns:auto minmax(0,1fr)">${ico}<div><h3 style="margin:0">${title}</h3><div class="muted">${desc}</div><div class="price">${price}</div></div></div><div style="margin-top:12px">${btn}</div></div>`;
+  const step=k=>`<div class="row" style="justify-content:space-between"><div class="step"><button data-act="q" data-k="${k}" data-d="-1" aria-label="أقل">−</button><output>${num(qty[k])}</output><button data-act="q" data-k="${k}" data-d="1" aria-label="أكتر">+</button><button data-act="q" data-k="${k}" data-d="10" class="btn sm ghost" style="width:auto">+10</button></div><button class="btn" data-act="buy" data-k="${k}">اشتري بـ ${num(qty[k]*p[k])}</button></div>`;
+  return `<div class="shop"><p class="muted">رصيدكم: <b>${num(t.balance)}</b> باتاطاية</p>
+  ${item(field(0,'<circle cx="32" cy="30" r="8" fill="#6fae47"/>'),'حقل عادي',`بيجيب ${num(c.income.normal)} باتاطاية كل أسبوع. كل حقل بعده أغلى بـ ${num(p.normalStep)}.`,num(pn)+' باتاطاية',`<button class="btn wide green" data-act="buy" data-k="normal">اشتري حقل عادي</button>`)}
+  ${item(field(1,'<circle cx="32" cy="30" r="9" fill="#f2cb5f"/>'),'حقل غني',`بيجيب ${num(c.income.rich)} باتاطاية كل أسبوع. كل حقل بعده أغلى بـ ${num(p.richStep)}.`,num(pr)+' باتاطاية',`<button class="btn wide green" data-act="buy" data-k="rich">اشتري حقل غني</button>`)}
+  ${item(mouse('#9a8f86'),'فار هجوم','بتبعته يهاجم طليعة تانية، وبيموت بعد المعركة.',num(p.atk)+' للفار',step('atk'))}
+  ${item(mouse('#6d8bb5'),'فار دفاع','بيحمي حقولكم. بيموت بس لو الدفاع خسر.',num(p.def)+' للفار',step('def'))}
+  ${item('<svg class="ico" viewBox="0 0 64 64"><path d="M6 56V22h10v8h8v-8h16v8h8v-8h10v34z" fill="#a08a6e"/><path d="M6 40h52M18 30v26M34 40v16M46 30v26" stroke="#7d6a52" stroke-width="3"/></svg>','سور لحقل',`بيتحسب زي ${num(c.wallValue)} فئران دفاع. سور واحد لكل حقل (عندكم ${num(t.walls)} من ${num(lands(t))}).`,num(p.wall)+' باتاطاية',`<button class="btn wide" data-act="buy" data-k="wall" ${canWall?'':'disabled'}>${canWall?'ابني سور':'كل حقولكم عليها أسوار'}</button>`)}
+  </div>`;
+}
+
+function battle(){
+  const t=myT(),c=cfg();if(!t)return'';
+  const left=Math.max(0,c.attacksPerWeek-usedAtk(t)),now=Date.now();
+  const rows=TEAMS.filter(([id])=>id!==me.id).map(([id,n])=>{
+    const last=(t.lastHit||{})[id]||0,wait=last+c.cooldownDays*DAY-now,al=allyOf(me.id,id);
+    const note=al&&al.type==='ally'?'حليفكم، مينفعش تهاجموه':wait>0?`تقدروا تهاجموه تاني بعد ${num(Math.ceil(wait/36e5))} ساعة`:`${num(lands(S.teams[id]||{}))} أراضي`+(al?' · عدو معلن':'');
+    const off=(al&&al.type==='ally')||wait>0;
+    return`<button class="trow ${bT===id?'on':''}" data-act="bt" data-k="${id}" ${off?'disabled':''}>${badge(id)}<span class="nmx">${esc(n)}<small>${note}</small></span></button>`}).join('');
+  bN=Math.max(1,Math.min(bN,t.atk||1));
+  return`<div class="card" style="background:var(--red);color:#fff;border:0"><h2 style="font-size:34px;margin:0">ساحة المعركة</h2><p style="margin:4px 0 0">معاكم ${num(t.atk)} فار هجوم · فاضل ${num(left)} هجمات الأسبوع ده</p></div>
+  <div class="card"><h3>1. اختاروا الهدف</h3><p class="muted">عدد فئران الدفاع عند الهدف سري!</p><div class="tlist">${rows}</div></div>
+  <div class="card"><h3>2. كام فار هتبعتوا؟</h3>
+   <div class="row" style="justify-content:space-between"><div class="step"><button data-act="bn" data-d="-1">−</button><output>${num(t.atk?bN:0)}</output><button data-act="bn" data-d="1">+</button><button class="btn sm ghost" data-act="bn" data-d="10">+10</button><button class="btn sm ghost" data-act="bn" data-d="all">الكل</button></div></div>
+   <p class="muted">لو هجومكم أكبر من دفاعهم (الفئران + الأسوار) تكسبوا حقل و${num(c.stealPct)}٪ من رصيدهم. في كل الأحوال فئران الهجوم بتموت.</p>
+   <button class="btn red wide" data-act="attack" ${!bT||!t.atk||!left?'disabled':''}>${!t.atk?'معندكمش فئران هجوم':!left?'خلصتوا هجمات الأسبوع':!bT?'اختاروا الهدف الأول':'هجووووم على '+esc(TN[bT])+'!'}</button></div>`;
+}
+
+function alli(){
+  const now=Date.now(),c=cfg(),t=myT();if(!t)return'';
+  const list=Object.entries(S.alli).map(([k,a])=>({k,...a})).filter(a=>(a.a===me.id||a.b===me.id));
+  const other=a=>a.a===me.id?a.b:a.a,tl=a=>a.type==='ally'?'حليف':'عدو';
+  const inc=list.filter(a=>a.status==='pending'&&a.by!==me.id),out=list.filter(a=>a.status==='pending'&&a.by===me.id),act=list.filter(a=>a.status==='active'&&a.exp>now);
+  const busyIds=new Set([...inc,...out,...act].map(other));
+  return`${inc.length?`<div class="card"><h3>طلبات جاية لكم</h3>${inc.map(a=>`<div class="trow">${badge(other(a))}<span class="nmx">${esc(TN[other(a)])}<small>عايزين يبقوا ${tl(a)} معاكم</small></span><button class="btn sm green" data-act="acc" data-k="${a.k}">موافق</button><button class="btn sm ghost" data-act="del" data-k="${a.k}">لأ</button></div>`).join('')}</div>`:''}
+  <div class="card"><h3>تحالفاتكم</h3>${act.length?act.map(a=>{const o=other(a);return`<div class="msg ${a.type==='ally'?'':'bad'}"><div class="row">${badge(o,38)}<b style="flex:1">${esc(TN[o])} — ${tl(a)}</b><span class="muted">فاضل ${num(Math.ceil((a.exp-now)/DAY))} يوم</span></div>
+   ${a.type==='ally'?`<div class="row" style="margin-top:10px"><input type="number" min="1" id="snd-${o}" placeholder="عدد الفئران" style="flex:1;min-width:110px"><button class="btn sm" data-act="send" data-k="${o}" data-f="def">ابعت دفاع</button><button class="btn sm red" data-act="send" data-k="${o}" data-f="atk">ابعت هجوم</button></div><small>فئران الهجوم اللي تبعتوها تنضم لجيش حليفكم عشان تهاجموا مع بعض.</small>`:''}
+   <div style="margin-top:8px"><button class="btn sm ghost" data-act="brk" data-k="${a.k}">كسر التحالف</button></div></div>`}).join(''):'<p class="muted">مفيش تحالفات شغالة دلوقتي.</p>'}
+   ${out.length?`<p class="muted">مستنيين رد: ${out.map(a=>esc(TN[other(a)])+' ('+tl(a)+')').join('، ')}</p>`:''}</div>
+  <div class="card"><h3>طلب جديد (لمدة ${num(c.allianceDays)} يوم)</h3>
+   <div class="row" style="margin-bottom:10px"><button class="btn sm ${aType==='ally'?'green':'ghost'}" data-act="atype" data-k="ally">حليف</button><button class="btn sm ${aType==='enemy'?'red':'ghost'}" data-act="atype" data-k="enemy">عدو</button></div>
+   <div class="tlist">${TEAMS.filter(([id])=>id!==me.id).map(([id,n])=>`<button class="trow ${aT===id?'on':''}" data-act="at" data-k="${id}" ${busyIds.has(id)?'disabled':''}>${badge(id)}<span class="nmx">${esc(n)}${busyIds.has(id)?'<small>في طلب أو تحالف معاهم</small>':''}</span></button>`).join('')}</div>
+   <button class="btn wide" style="margin-top:12px" data-act="req" ${aT?'':'disabled'}>ابعت الطلب</button></div>`;
+}
+
+function rank(){
+  const arr=TEAMS.map(([id,n])=>({id,n,t:S.teams[id]||{}})).sort((x,y)=>lands(y.t)-lands(x.t)||(y.t.balance||0)-(x.t.balance||0));
+  const mx=Math.max(1,...arr.map(x=>lands(x.t)));
+  return`<div class="card"><h2>ترتيب الممالك</h2><p class="muted">بعدد الأراضي، ولو اتعادلوا الرصيد الأكبر يتقدم.</p><div class="tlist rank">${arr.map((x,i)=>`<div class="trow ${me.id===x.id?'me':''}"><span class="pos">${num(i+1)}</span>${badge(x.id)}<span class="nmx">${esc(x.n)}<div class="bar"><i style="width:${lands(x.t)/mx*100}%"></i></div></span><span class="lands">${num(lands(x.t))}</span></div>`).join('')}</div></div>`;
+}
+
+function admin(){
+  const c=cfg(),p=c.prices,f=(id,l,v,ty)=>`<label>${l}<input type="${ty||'number'}" id="${id}" value="${esc(v)}"></label>`;
+  const fields=[['balance','الرصيد'],['normal','حقول عادية'],['rich','حقول غنية'],['atk','فئران هجوم'],['def','فئران دفاع'],['walls','أسوار'],['normalBought','حقول عادية متشترية (للسعر)'],['richBought','حقول غنية متشترية (للسعر)']];
+  return`<div class="card"><h2>الأحداث الكبيرة</h2><div class="ev">
+   <button class="btn" data-act="ev" data-k="locust">الجراد<small style="display:block;font-weight:600;font-size:13px">الكل يخسر دخل الأسبوع الجاي</small></button>
+   <button class="btn" data-act="ev" data-k="flood">الفيضان<small style="display:block;font-weight:600;font-size:13px">أغنى طليعة تدي حقل لأفقر طليعة</small></button>
+   <button class="btn" data-act="ev" data-k="coup">انقلاب الفئران<small style="display:block;font-weight:600;font-size:13px">الهجوم يتحول دفاع</small></button>
+   <button class="btn" data-act="ev" data-k="hunger">الجوع الكبير<small style="display:block;font-weight:600;font-size:13px">أكبر طليعة تخسر نص فئرانها وحقل</small></button></div>
+   ${c.skipIncome?'<p class="err">الجراد شغال: الأسبوع الجاي مفيش دخل.</p>':''}
+   <div class="row" style="margin-top:12px"><button class="btn green" style="flex:1" data-act="week">حساب الأسبوع ${num(c.week)} ← ${num(c.week+1)}</button>${S.ann?'<button class="btn ghost" data-act="clrAnn">شيل الإعلان</button>':''}</div></div>
+  <div class="card adm"><h2>الطلايع</h2>${TEAMS.map(([id,n])=>{const t=S.teams[id]||{};return`<details><summary>${badge(id,36)} ${esc(n)} — ${num(lands(t))} أراضي · ${num(t.balance)} باتاطاية · ${num(t.atk)}/${num(t.def)} فئران</summary><div class="grid2" style="margin:10px 0">${fields.map(([k,l])=>f(`e-${id}-${k}`,l,t[k]||0)).join('')}</div><button class="btn sm wide" data-act="saveT" data-k="${id}">حفظ ${esc(n)}</button></details>`}).join('')}</div>
+  <div class="card adm"><h2>الأسعار والإعدادات</h2><div class="grid2">
+   ${f('c-normal','سعر أول حقل عادي',p.normal)}${f('c-normalStep','زيادة الحقل العادي',p.normalStep)}${f('c-rich','سعر أول حقل غني',p.rich)}${f('c-richStep','زيادة الحقل الغني',p.richStep)}
+   ${f('c-atk','سعر فار الهجوم',p.atk)}${f('c-def','سعر فار الدفاع',p.def)}${f('c-wall','سعر السور',p.wall)}${f('c-wallValue','السور = كام فار دفاع',c.wallValue)}
+   ${f('c-incN','دخل الحقل العادي',c.income.normal)}${f('c-incR','دخل الحقل الغني',c.income.rich)}${f('c-steal','نسبة السرقة ٪',c.stealPct)}${f('c-apw','هجمات في الأسبوع',c.attacksPerWeek)}
+   ${f('c-cd','أيام قبل نفس الهدف',c.cooldownDays)}${f('c-ad','مدة التحالف بالأيام',c.allianceDays)}${f('c-sb','رصيد البداية',c.startBalance)}${f('c-week','رقم الأسبوع',c.week)}</div>
+   <label class="row" style="margin:12px 0;font-weight:600"><input type="checkbox" id="c-pl" ${c.protectLast?'checked':''} style="width:24px;height:24px"> آخر حقل عند أي طليعة محمي (مينفعش يتاخد)</label>
+   <button class="btn wide" data-act="saveC">حفظ الإعدادات</button></div>
+  <div class="card adm"><h2>كلمات السر</h2><div class="grid2">${TEAMS.map(([id,n])=>f('p-'+id,esc(n),c.passwords.teams[id]||'','text')).join('')}</div>${f('p-admin','كلمة سر القادة',c.passwords.admin||'','text')}<button class="btn wide" style="margin-top:12px" data-act="saveP">حفظ كلمات السر</button></div>
+  <div class="card"><h2>سجل المعارك</h2><p class="muted">ده للقادة بس، فيه الأعداد الحقيقية.</p><div class="log">${S.battles.length?S.battles.map(b=>`<div><b>${esc(TN[b.from])} ← ${esc(TN[b.to])}</b> · ${b.win?'كسب':'فشل'} · بعت ${num(b.sent)} قدام دفاع ${num(b.defense)}${b.win?` · ${b.field?'خد حقل و':''}سرق ${num(b.steal)}`:''} <span class="muted">(أسبوع ${num(b.week)} — ${esc(new Date(b.at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}))})</span></div>`).join(''):'<p class="muted">مفيش معارك لسه.</p>'}</div></div>
+  <div class="card"><h2>بداية جديدة</h2><p class="muted">بيرجّع كل الطلايع لحقل واحد ورصيد البداية، ويمسح التحالفات، ويرجّع الأسبوع لـ 1.</p><button class="btn red wide" data-act="reset">ابدأ اللعبة من الأول</button></div>`;
+}
+
+/* ---------- الأفعال ---------- */
+const ACT={
+  tab:d=>{tab=d.k;editing=false;render(true);scrollTo(0,0)},
+  pick:d=>{pick=d.k;loginView()},
+  adminMode:()=>{adminMode=!adminMode;$('#lerr').textContent='';loginView()},
+  login:()=>{
+    if(!S.cfg){$('#lerr').textContent='اللعبة لسه متجهزتش.';return}
+    const c=cfg(),pw=$('#pw').value.trim();
+    if(adminMode){if(pw&&pw===c.passwords.admin){me={role:'admin'};tab='admin';ls.set('pl_sess',{role:'admin',pw})}else{$('#lerr').textContent='كلمة السر غلط';return}}
+    else{if(!pick){$('#lerr').textContent='اختار طليعتك الأول';return}if(pw&&c.passwords.teams[pick]===pw){me={role:'team',id:pick};tab='home';ls.set('pl_sess',{role:'team',id:pick,pw})}else{$('#lerr').textContent='كلمة السر غلط';return}}
+    $('#pw').value='';$('#lerr').textContent='';render(true);showAnn();showBattles();
+  },
+  setup:()=>run(async()=>{
+    const pw=$('#setpw').value.trim();if(pw.length<4){toast('كلمة السر لازم 4 حروف على الأقل');return}
+    if((await db.doc('game/config').get()).exists){toast('اللعبة متجهزة بالفعل');return}
+    const teams={};TEAMS.forEach(([id])=>teams[id]=String(1000+Math.floor(Math.random()*9000)));
+    for(const[id]of TEAMS)await T(id).set({balance:DEF.startBalance,normal:1,rich:0,atk:0,def:0,walls:0,normalBought:0,richBought:0,atkWeek:0,atkCount:0,lastHit:{}});
+    const {passwords:_,...rest}=DEF;await db.doc('game/config').set({...rest,passwords:{teams,admin:pw}});
+    me={role:'admin'};tab='admin';ls.set('pl_sess',{role:'admin',pw});toast('اللعبة جاهزة! كلمات سر الطلايع في لوحة القادة');
+  }),
+  logout:()=>{me=null;ls.set('pl_sess',null);pick=null;render(true)},
+  q:d=>{const v=d.d==='10'?qty[d.k]+10:qty[d.k]+ +d.d;qty[d.k]=Math.max(1,v);render(true)},
+  buy:d=>run(async()=>{
+    const t=myT(),c=cfg(),p=c.prices,k=d.k;let cost,upd;
+    if(k==='normal'){cost=p.normal+p.normalStep*(t.normalBought||0);upd={normal:(t.normal||0)+1,normalBought:(t.normalBought||0)+1}}
+    else if(k==='rich'){cost=p.rich+p.richStep*(t.richBought||0);upd={rich:(t.rich||0)+1,richBought:(t.richBought||0)+1}}
+    else if(k==='wall'){if((t.walls||0)>=lands(t))return;cost=p.wall;upd={walls:(t.walls||0)+1}}
+    else{cost=p[k]*qty[k];upd={[k]:(t[k]||0)+qty[k]}}
+    if((t.balance||0)<cost){toast('الرصيد مش مكفّي! محتاجين '+num(cost)+' باتاطاية');return}
+    upd.balance=t.balance-cost;await T(me.id).update(upd);toast('تم الشراء!');
+  }),
+  bt:d=>{bT=d.k;render(true)},
+  bn:d=>{const a=myT().atk||0;bN=d.d==='all'?a:d.d==='10'?bN+10:bN+ +d.d;bN=Math.max(1,Math.min(bN,a||1));render(true)},
+  attack:()=>{const n=Math.min(bN,myT().atk||0);ask('متأكدين؟',`<p>هتبعتوا <b>${num(n)}</b> فار هجوم على طليعة <b>${esc(TN[bT])}</b>. الفئران دي هتموت في كل الأحوال.</p>`,'هجوم!',()=>run(()=>attack(bT,n)))},
+  at:d=>{aT=d.k;render(true)},
+  atype:d=>{aType=d.k;render(true)},
+  req:()=>run(async()=>{const k=pid(me.id,aT),[a,b]=k.split('__');await db.doc('alliances/'+k).set({a,b,type:aType,status:'pending',by:me.id,at:Date.now(),exp:0});toast('الطلب اتبعت لطليعة '+TN[aT]);aT=null}),
+  acc:d=>run(async()=>{await db.doc('alliances/'+d.k).update({status:'active',exp:Date.now()+cfg().allianceDays*DAY});toast('التحالف بدأ!')}),
+  del:d=>run(async()=>{await db.doc('alliances/'+d.k).delete()}),
+  brk:d=>ask('كسر التحالف؟','<p>التحالف هيتلغي فوراً.</p>','اكسره',()=>run(async()=>{await db.doc('alliances/'+d.k).delete();toast('التحالف اتكسر')})),
+  send:d=>run(async()=>{
+    const n=Math.floor(+($('#snd-'+d.k)||{}).value||0),t=myT(),o=S.teams[d.k];
+    if(!allyOf(me.id,d.k)){toast('التحالف خلص');return}
+    if(n<1||n>(t[d.f]||0)){toast('معندكمش العدد ده من الفئران');return}
+    await T(me.id).update({[d.f]:t[d.f]-n});await T(d.k).update({[d.f]:(o[d.f]||0)+n});toast(`بعتوا ${num(n)} فار لـ ${TN[d.k]}`);
+  }),
+  ev:d=>{const txt={locust:'كل الطلايع هتخسر دخل الأسبوع الجاي.',flood:'أغنى طليعة (بالرصيد) هتخسر حقل يروح لأفقر طليعة.',coup:'كل فئران الهجوم عند كل الطلايع هتتحول لفئران دفاع.',hunger:'الطليعة اللي عندها أكتر أراضي هتخسر نص فئرانها (هجوم ودفاع) وحقل واحد.'}[d.k];ask('تفعيل '+EV[d.k]+'؟','<p>'+txt+'</p>','فعّل الحدث',()=>run(()=>fire(d.k)))},
+  week:()=>ask('حساب الأسبوع؟',cfg().skipIncome?'<p>الجراد شغال، فمحدش هياخد دخل الأسبوع ده. الأسبوع هيتقدم والهجمات هتتجدد.</p>':'<p>كل طليعة هتاخد دخل حقولها، والأسبوع هيتقدم والهجمات هتتجدد.</p>','احسب',()=>run(weekCalc),'green'),
+  clrAnn:()=>run(()=>db.doc('game/announce').delete()),
+  saveT:d=>run(async()=>{const o={};['balance','normal','rich','atk','def','walls','normalBought','richBought'].forEach(k=>o[k]=Math.max(0,Math.floor(+$(`#e-${d.k}-${k}`).value||0)));await T(d.k).update(o);toast('اتحفظ '+TN[d.k])}),
+  saveC:()=>run(async()=>{const g=id=>Math.max(0,+$('#'+id).value||0);await db.doc('game/config').update({prices:{normal:g('c-normal'),normalStep:g('c-normalStep'),rich:g('c-rich'),richStep:g('c-richStep'),atk:g('c-atk'),def:g('c-def'),wall:g('c-wall')},income:{normal:g('c-incN'),rich:g('c-incR')},wallValue:g('c-wallValue'),stealPct:Math.min(100,g('c-steal')),attacksPerWeek:g('c-apw'),cooldownDays:g('c-cd'),allianceDays:g('c-ad'),startBalance:g('c-sb'),week:Math.max(1,g('c-week')),protectLast:$('#c-pl').checked});toast('الإعدادات اتحفظت')}),
+  saveP:()=>run(async()=>{const teams={};TEAMS.forEach(([id])=>teams[id]=$('#p-'+id).value.trim());const admin=$('#p-admin').value.trim();if(!admin||Object.values(teams).some(v=>!v)){toast('مينفعش كلمة سر فاضية');return}await db.doc('game/config').update({passwords:{teams,admin}});ls.set('pl_sess',{role:'admin',pw:admin});toast('كلمات السر اتحفظت')}),
+  reset:()=>ask('متأكد 100٪؟','<p>كل التقدم هيتمسح ومفيش رجوع.</p>','امسح وابدأ',()=>run(async()=>{const c=cfg();for(const[id]of TEAMS){await T(id).set({balance:c.startBalance,normal:1,rich:0,atk:0,def:0,walls:0,normalBought:0,richBought:0,atkWeek:0,atkCount:0,lastHit:{}})}for(const k of Object.keys(S.alli))await db.doc('alliances/'+k).delete();await db.doc('game/config').update({week:1,skipIncome:false});toast('اللعبة بدأت من جديد')}))
+};
+
+async function attack(target,n){
+  const c=cfg(),A=myT(),D0=S.teams[target];
+  if(!A||!D0||n<1||n>(A.atk||0))throw{message:'عدد غلط'};
+  if(usedAtk(A)>=c.attacksPerWeek){toast('خلصتوا هجمات الأسبوع');return}
+  if(((A.lastHit||{})[target]||0)+c.cooldownDays*DAY>Date.now()){toast('لازم تستنوا قبل ما تهاجموهم تاني');return}
+  const al=allyOf(me.id,target);if(al&&al.type==='ally'){toast('مينفعش تهاجموا حليفكم');return}
+  const now=Date.now(),defense=(D0.def||0)+(D0.walls||0)*c.wallValue,win=n>defense;
+  const aU={atk:A.atk-n,atkWeek:c.week,atkCount:usedAtk(A)+1,lastHit:{...(A.lastHit||{}),[target]:now}},dU={};
+  const b={from:me.id,to:target,at:now,win,sent:n,defense,week:c.week,field:null,steal:0};
+  if(win){
+    if(!(c.protectLast&&lands(D0)<=1)&&lands(D0)>0){const ty=(D0.normal||0)>0?'normal':'rich';dU[ty]=D0[ty]-1;aU[ty]=(A[ty]||0)+1;b.field=ty}
+    const steal=Math.floor((D0.balance||0)*c.stealPct/100);dU.balance=(D0.balance||0)-steal;aU.balance=(A.balance||0)+steal;b.steal=steal;dU.def=0;
+    const nl=lands(D0)-(b.field?1:0);if((D0.walls||0)>nl)dU.walls=nl;
+  }
+  await T(me.id).update(aU);if(Object.keys(dU).length)await T(target).update(dU);await db.collection('battles').add(b);
+  const m=bText(b,'att');bT=null;bN=1;
+  modal(m.t,`<p style="font-size:18px">${esc(m.d)}</p>`,[{label:'تمام'}],!m.ok);
+}
+
+async function announce(type,title,text){await db.doc('game/announce').set({id:Date.now(),type,title,text,at:Date.now()})}
+async function fire(k){
+  const c=cfg(),arr=TEAMS.map(([id])=>({id,t:S.teams[id]})).filter(x=>x.t);
+  if(k==='locust'){await db.doc('game/config').update({skipIncome:true});await announce(k,'الجراد وصل!','أسراب الجراد أكلت المحصول… كل الطلايع هتخسر دخل الأسبوع ده.')}
+  if(k==='flood'){
+    const s=[...arr].sort((x,y)=>(y.t.balance||0)-(x.t.balance||0)),rich=s[0],poor=s[s.length-1];
+    if(!rich||rich.id===poor.id||lands(rich.t)<=(c.protectLast?1:0)){toast('مفيش طليعة ينفع تخسر حقل دلوقتي');return}
+    const ty=(rich.t.normal||0)>0?'normal':'rich',u={[ty]:rich.t[ty]-1};if((rich.t.walls||0)>lands(rich.t)-1)u.walls=lands(rich.t)-1;
+    await T(rich.id).update(u);await T(poor.id).update({[ty]:(poor.t[ty]||0)+1});
+    await announce(k,'الفيضان!',`المية غرّقت حقل من أغنى مملكة (${TN[rich.id]}) والطمي الخصب راح لـ ${TN[poor.id]}!`);
+  }
+  if(k==='coup'){for(const x of arr){if(x.t.atk)await T(x.id).update({atk:0,def:(x.t.def||0)+x.t.atk})}await announce(k,'انقلاب الفئران!','فئران الهجوم رفضت تحارب وقعدت تحرس الحقول… كل فئران الهجوم بقت فئران دفاع!')}
+  if(k==='hunger'){
+    const s=[...arr].sort((x,y)=>lands(y.t)-lands(x.t)||(y.t.balance||0)-(x.t.balance||0)),big=s[0];if(!big)return;
+    const u={atk:Math.ceil((big.t.atk||0)/2),def:Math.ceil((big.t.def||0)/2)};
+    if(lands(big.t)>(c.protectLast?1:0)){const ty=(big.t.normal||0)>0?'normal':'rich';u[ty]=big.t[ty]-1;if((big.t.walls||0)>lands(big.t)-1)u.walls=lands(big.t)-1}
+    await T(big.id).update(u);await announce(k,'الجوع الكبير!',`الفئران الجعانة هجمت على أكبر مملكة: ${TN[big.id]}! خسروا نص فئرانهم وحقل كامل.`);
+  }
+  toast('الحدث اتفعّل');
+}
+async function weekCalc(){
+  const c=cfg();
+  if(!c.skipIncome){for(const[id]of TEAMS){const t=S.teams[id];if(!t)continue;const inc=(t.normal||0)*c.income.normal+(t.rich||0)*c.income.rich;if(inc)await T(id).update({balance:(t.balance||0)+inc})}}
+  await db.doc('game/config').update({week:c.week+1,skipIncome:false});
+  await announce('week','بدأ الأسبوع '+num(c.week+1),c.skipIncome?'الجراد أكل دخل الأسبوع اللي فات. الهجمات اتجددت، يلا بينا!':'دخل الحقول نزل في خزاين الممالك، والهجمات اتجددت. يلا بينا!');
+  toast('الأسبوع اتحسب');
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act]?.(b.dataset,b)});
+$('#view').addEventListener('input',()=>editing=true);
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')ACT.login()});
+render(true);
+}
+</script>
+</body>
+</html>
